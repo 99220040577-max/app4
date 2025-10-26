@@ -105,10 +105,7 @@ export const VariableAnalysis = ({ datasetId }) => {
               {columns.map((col) => (
                 <button
                   key={col}
-                  onClick={() => {
-                    setSelectedVariable(col);
-                    handleAnalyze();
-                  }}
+                  onClick={() => handleAnalyze(col)}
                   className={`px-3 py-1 text-xs rounded-full transition-colors ${
                     selectedVariable === col
                       ? 'bg-blue-600 text-white'
