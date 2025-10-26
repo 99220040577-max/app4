@@ -65,6 +65,10 @@ class PreprocessingOptions(BaseModel):
     missing_method: str = "mean"
     remove_outliers: bool = False
     scale_features: bool = False
+    apply_target_encoding: bool = False
+    target_column: Optional[str] = None
+    categorical_columns: List[str] = []
+    smoothing: float = 1.0
 
 class ModelTrainRequest(BaseModel):
     dataset_id: str
