@@ -120,11 +120,13 @@ export const VariableAnalysis = ({ datasetId }) => {
         </div>
         
         {/* Show all available columns as chips */}
-        {columns.length > 0 && (
+        {filteredColumns.length > 0 && (
           <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-            <p className="text-xs font-medium text-gray-600 mb-2">All Available Columns:</p>
-            <div className="flex flex-wrap gap-2">
-              {columns.map((col) => (
+            <p className="text-xs font-medium text-gray-600 mb-2">
+              {searchTerm ? `Filtered Columns (${filteredColumns.length}):` : 'All Available Columns:'}
+            </p>
+            <div className="flex flex-wrap gap-2 max-h-[200px] overflow-y-auto">
+              {filteredColumns.map((col) => (
                 <button
                   key={col}
                   onClick={() => handleAnalyze(col)}
