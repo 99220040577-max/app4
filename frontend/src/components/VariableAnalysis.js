@@ -74,17 +74,34 @@ export const VariableAnalysis = ({ datasetId }) => {
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Select Variable to Analyze</h3>
         <div className="mb-3 text-sm text-gray-600">
           Available variables: <span className="font-semibold text-blue-600">{columns.length}</span>
+          {searchTerm && ` | Filtered: ${filteredColumns.length}`}
         </div>
+        
+        {/* Search Input */}
+        {columns.length > 5 && (
+          <div className="mb-4">
+            <input
+              type="text"
+              placeholder="Search variables..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full max-w-md px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+        )}
+        
         <div className="flex items-center space-x-4">
           <Select value={selectedVariable} onValueChange={setSelectedVariable}>
             <SelectTrigger className="w-full max-w-md" data-testid="variable-select">
               <SelectValue placeholder="Choose a variable..." />
             </SelectTrigger>
             <SelectContent className="max-h-[300px]">
-              {columns.length === 0 ? (
-                <div className="p-4 text-center text-gray-500">No variables found</div>
+              {filteredColumns.length === 0 ? (
+                <div className="p-4 text-center text-gray-500">
+                  {columns.length === 0 ? 'No variables found' : 'No matching variables'}
+                </div>
               ) : (
-                columns.map((col) => (
+                filteredColumns.map((col) => (
                   <SelectItem key={col} value={col}>
                     {col}
                   </SelectItem>
