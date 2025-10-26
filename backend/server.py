@@ -61,14 +61,26 @@ class DatasetUploadResponse(BaseModel):
 
 class PreprocessingOptions(BaseModel):
     dataset_id: str
+    # Existing options
     handle_missing: bool = False
     missing_method: str = "mean"
     remove_outliers: bool = False
     scale_features: bool = False
+    # Target Encoding
     apply_target_encoding: bool = False
     target_column: Optional[str] = None
     categorical_columns: List[str] = []
     smoothing: float = 1.0
+    # Data Cleaning
+    remove_duplicates: bool = False
+    duplicate_subset: Optional[List[str]] = None
+    duplicate_keep: str = "first"
+    drop_columns: bool = False
+    columns_to_drop: List[str] = []
+    remove_constant_features: bool = False
+    variance_threshold: float = 0.0
+    convert_types: bool = False
+    type_conversions: Dict[str, str] = {}
 
 class ModelTrainRequest(BaseModel):
     dataset_id: str
