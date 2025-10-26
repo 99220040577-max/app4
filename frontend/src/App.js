@@ -130,12 +130,17 @@ function App() {
             </Card>
 
             {/* Main Tabs */}
-            <Tabs defaultValue="dashboard" className="w-full">
-              <TabsList className="grid w-full grid-cols-3 bg-white p-1 rounded-lg shadow-sm">
+            <Tabs defaultValue="preprocessing" className="w-full">
+              <TabsList className="grid w-full grid-cols-4 bg-white p-1 rounded-lg shadow-sm">
+                <TabsTrigger value="preprocessing" data-testid="preprocessing-tab">Preprocessing</TabsTrigger>
                 <TabsTrigger value="dashboard" data-testid="dashboard-tab">Dashboard & EDA</TabsTrigger>
                 <TabsTrigger value="variable" data-testid="variable-tab">Variable Analysis</TabsTrigger>
                 <TabsTrigger value="model" data-testid="model-tab">ML Models</TabsTrigger>
               </TabsList>
+
+              <TabsContent value="preprocessing" className="mt-6">
+                <Preprocessing datasetId={datasetId} onPreprocessingComplete={handlePreprocessingComplete} />
+              </TabsContent>
 
               <TabsContent value="dashboard" className="mt-6">
                 <Dashboard datasetId={datasetId} />
