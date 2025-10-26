@@ -13,6 +13,7 @@ export const VariableAnalysis = ({ datasetId }) => {
   const [analysis, setAnalysis] = useState(null);
   const [loading, setLoading] = useState(false);
   const [columns, setColumns] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
 
   React.useEffect(() => {
     if (datasetId) {
