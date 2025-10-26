@@ -240,7 +240,7 @@ async def preprocess_dataset(options: PreprocessingOptions):
     df = datasets_store[options.dataset_id]["dataframe"]
     
     # Apply preprocessing
-    processed_df, encoding_maps = DataProcessor.apply_preprocessing(df, options.dict())
+    processed_df, preprocessing_info = DataProcessor.apply_preprocessing(df, options.dict())
     
     # Create new dataset ID for processed data
     new_dataset_id = str(uuid.uuid4())
@@ -249,14 +249,14 @@ async def preprocess_dataset(options: PreprocessingOptions):
         "filename": f"preprocessed_{datasets_store[options.dataset_id]['filename']}",
         "uploaded_at": datetime.now(timezone.utc).isoformat(),
         "parent_id": options.dataset_id,
-        "encoding_maps": encoding_maps
+        "preprocessing_info": preprocessing_info
     }
     
     return {
         "dataset_id": new_dataset_id,
         "message": "Preprocessing applied successfully",
         "shape": {"rows": processed_df.shape[0], "columns": processed_df.shape[1]},
-        "encoding_maps": encoding_maps,
+        "preprocessing_info": preprocessing_info,
         "new_columns": [col for col in processed_df.columns if col not in df.columns]
     }
 
