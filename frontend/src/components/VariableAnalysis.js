@@ -49,6 +49,10 @@ export const VariableAnalysis = ({ datasetId }) => {
     }
   };
 
+  const filteredColumns = columns.filter(col => 
+    col.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   const distributionData = analysis?.distribution?.values
     ? analysis.distribution.values.slice(0, 100).map((value, idx) => ({
         index: idx,
