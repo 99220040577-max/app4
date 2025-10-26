@@ -65,17 +65,24 @@ export const VariableAnalysis = ({ datasetId }) => {
       {/* Variable Selection */}
       <Card className="p-6 bg-white">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Select Variable to Analyze</h3>
+        <div className="mb-3 text-sm text-gray-600">
+          Available variables: <span className="font-semibold text-blue-600">{columns.length}</span>
+        </div>
         <div className="flex items-center space-x-4">
           <Select value={selectedVariable} onValueChange={setSelectedVariable}>
             <SelectTrigger className="w-full max-w-md" data-testid="variable-select">
               <SelectValue placeholder="Choose a variable..." />
             </SelectTrigger>
-            <SelectContent>
-              {columns.map((col) => (
-                <SelectItem key={col} value={col}>
-                  {col}
-                </SelectItem>
-              ))}
+            <SelectContent className="max-h-[300px]">
+              {columns.length === 0 ? (
+                <div className="p-4 text-center text-gray-500">No variables found</div>
+              ) : (
+                columns.map((col) => (
+                  <SelectItem key={col} value={col}>
+                    {col}
+                  </SelectItem>
+                ))
+              )}
             </SelectContent>
           </Select>
           <Button
@@ -87,6 +94,31 @@ export const VariableAnalysis = ({ datasetId }) => {
             {loading ? 'Analyzing...' : 'Analyze'}
           </Button>
         </div>
+        
+        {/* Show all available columns as chips */}
+        {columns.length > 0 && (
+          <div className="mt-4 p-4 bg-gray-50 rounded-lg">
+            <p className="text-xs font-medium text-gray-600 mb-2">All Available Columns:</p>
+            <div className="flex flex-wrap gap-2">
+              {columns.map((col) => (
+                <button
+                  key={col}
+                  onClick={() => {
+                    setSelectedVariable(col);
+                    handleAnalyze();
+                  }}
+                  className={`px-3 py-1 text-xs rounded-full transition-colors ${
+                    selectedVariable === col
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-white text-gray-700 hover:bg-blue-100 border border-gray-200'
+                  }`}
+                >
+                  {col}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </Card>
 
       {analysis && (
