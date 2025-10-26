@@ -173,9 +173,45 @@ class DataProcessor:
         return DataProcessor._sanitize_for_json(result)
     
     @staticmethod
+    def target_encode_column(df: pd.DataFrame, column: str, target: str, smoothing: float = 1.0) -> pd.DataFrame:
+        """
+        Apply target encoding to a categorical column
+        
+        Args:
+            df: DataFrame containing the data
+            column: Column name to encode
+            target: Target column name
+            smoothing: Smoothing factor to prevent overfitting (default=1.0)
+        
+        Returns:
+            DataFrame with encoded column
+        """
+        # Calculate global mean of target
+        global_mean = df[target].mean()
+        
+        # Calculate mean target value for each category
+        agg = df.groupby(column)[target].agg(['mean', 'count'])
+        
+        # Apply smoothing formula: (count * mean + smoothing * global_mean) / (count + smoothing)
+        smoothed_means = (agg['count'] * agg['mean'] + smoothing * global_mean) / (agg['count'] + smoothing)
+        
+        # Create a mapping dictionary
+        encoding_map = smoothed_means.to_dict()
+        
+        # Apply encoding
+        df_encoded = df.copy()
+        df_encoded[f'{column}_encoded'] = df_encoded[column].map(encoding_map)
+        
+        # Handle unseen categories with global mean
+        df_encoded[f'{column}_encoded'].fillna(global_mean, inplace=True)
+        
+        return df_encoded, encoding_map
+    
+    @staticmethod
     def apply_preprocessing(df: pd.DataFrame, options: dict) -> pd.DataFrame:
         """Apply preprocessing operations to dataframe"""
         df_copy = df.copy()
+        encoding_maps = {}
         
         # Handle missing values
         if options.get("handle_missing"):
@@ -196,6 +232,22 @@ class DataProcessor:
             if len(numeric_cols) > 0:
                 df_copy[numeric_cols] = imputer.fit_transform(df_copy[numeric_cols])
         
+        # Target Encoding
+        if options.get("apply_target_encoding"):
+            target_col = options.get("target_column")
+            categorical_cols = options.get("categorical_columns", [])
+            smoothing = options.get("smoothing", 1.0)
+            
+            if target_col and target_col in df_copy.columns:
+                for col in categorical_cols:
+                    if col in df_copy.columns and col != target_col:
+                        # Check if column is categorical or object type
+                        if df_copy[col].dtype in ['object', 'category'] or df_copy[col].nunique() < 50:
+                            df_copy, encoding_map = DataProcessor.target_encode_column(
+                                df_copy, col, target_col, smoothing
+                            )
+                            encoding_maps[col] = encoding_map
+        
         # Remove outliers
         if options.get("remove_outliers"):
             numeric_cols = df_copy.select_dtypes(include=[np.number]).columns
@@ -214,4 +266,4 @@ class DataProcessor:
                 scaler = StandardScaler()
                 df_copy[numeric_cols] = scaler.fit_transform(df_copy[numeric_cols])
         
-        return df_copy
+        return df_copy, encoding_maps
