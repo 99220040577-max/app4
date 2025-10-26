@@ -3,6 +3,7 @@ import { FileUpload } from './components/FileUpload';
 import { Dashboard } from './components/Dashboard';
 import { VariableAnalysis } from './components/VariableAnalysis';
 import { ModelTraining } from './components/ModelTraining';
+import { Preprocessing } from './components/Preprocessing';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './components/ui/tabs';
 import { Card } from './components/ui/card';
 import './App.css';
@@ -14,6 +15,14 @@ function App() {
   const handleDatasetUpload = (id, info) => {
     setDatasetId(id);
     setDatasetInfo(info);
+  };
+
+  const handlePreprocessingComplete = (newDatasetId, info) => {
+    setDatasetId(newDatasetId);
+    setDatasetInfo({
+      filename: info.message,
+      shape: info.shape
+    });
   };
 
   return (
