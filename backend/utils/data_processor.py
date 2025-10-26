@@ -325,7 +325,38 @@ class DataProcessor:
     def apply_preprocessing(df: pd.DataFrame, options: dict) -> pd.DataFrame:
         """Apply preprocessing operations to dataframe"""
         df_copy = df.copy()
-        encoding_maps = {}
+        preprocessing_info = {
+            "encoding_maps": {},
+            "removed_duplicates": 0,
+            "dropped_columns": [],
+            "constant_features_removed": [],
+            "type_conversions": {}
+        }
+        
+        # Remove duplicate rows
+        if options.get("remove_duplicates"):
+            subset = options.get("duplicate_subset", None)
+            keep = options.get("duplicate_keep", "first")
+            df_copy, removed_count = DataProcessor.remove_duplicates(df_copy, subset, keep)
+            preprocessing_info["removed_duplicates"] = removed_count
+        
+        # Drop specific columns
+        if options.get("drop_columns"):
+            columns_to_drop = options.get("columns_to_drop", [])
+            df_copy, dropped_cols = DataProcessor.drop_columns(df_copy, columns_to_drop)
+            preprocessing_info["dropped_columns"] = dropped_cols
+        
+        # Handle constant/zero-variance features
+        if options.get("remove_constant_features"):
+            variance_threshold = options.get("variance_threshold", 0.0)
+            df_copy, constant_cols = DataProcessor.handle_constant_features(df_copy, variance_threshold)
+            preprocessing_info["constant_features_removed"] = constant_cols
+        
+        # Data type conversion
+        if options.get("convert_types"):
+            conversions = options.get("type_conversions", {})
+            df_copy, conversion_results = DataProcessor.convert_data_types(df_copy, conversions)
+            preprocessing_info["type_conversions"] = conversion_results
         
         # Handle missing values
         if options.get("handle_missing"):
@@ -360,7 +391,7 @@ class DataProcessor:
                             df_copy, encoding_map = DataProcessor.target_encode_column(
                                 df_copy, col, target_col, smoothing
                             )
-                            encoding_maps[col] = encoding_map
+                            preprocessing_info["encoding_maps"][col] = encoding_map
         
         # Remove outliers
         if options.get("remove_outliers"):
@@ -380,4 +411,4 @@ class DataProcessor:
                 scaler = StandardScaler()
                 df_copy[numeric_cols] = scaler.fit_transform(df_copy[numeric_cols])
         
-        return df_copy, encoding_maps
+        return df_copy, preprocessing_info
