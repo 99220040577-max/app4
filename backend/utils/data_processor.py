@@ -173,6 +173,120 @@ class DataProcessor:
         return DataProcessor._sanitize_for_json(result)
     
     @staticmethod
+    def remove_duplicates(df: pd.DataFrame, subset: list = None, keep: str = 'first') -> pd.DataFrame:
+        """
+        Remove duplicate rows from dataframe
+        
+        Args:
+            df: DataFrame
+            subset: Column labels to consider for identifying duplicates
+            keep: Which duplicates to keep ('first', 'last', or False to drop all)
+        
+        Returns:
+            DataFrame with duplicates removed
+        """
+        df_copy = df.copy()
+        before_count = len(df_copy)
+        
+        if subset and len(subset) > 0:
+            df_copy = df_copy.drop_duplicates(subset=subset, keep=keep)
+        else:
+            df_copy = df_copy.drop_duplicates(keep=keep)
+        
+        after_count = len(df_copy)
+        removed_count = before_count - after_count
+        
+        return df_copy, removed_count
+    
+    @staticmethod
+    def drop_columns(df: pd.DataFrame, columns: list) -> pd.DataFrame:
+        """
+        Drop specified columns from dataframe
+        
+        Args:
+            df: DataFrame
+            columns: List of column names to drop
+        
+        Returns:
+            DataFrame with columns dropped
+        """
+        df_copy = df.copy()
+        existing_columns = [col for col in columns if col in df_copy.columns]
+        
+        if existing_columns:
+            df_copy = df_copy.drop(columns=existing_columns)
+        
+        return df_copy, existing_columns
+    
+    @staticmethod
+    def handle_constant_features(df: pd.DataFrame, threshold: float = 0.0) -> pd.DataFrame:
+        """
+        Remove constant or zero-variance features
+        
+        Args:
+            df: DataFrame
+            threshold: Variance threshold (default 0.0 for constant features)
+        
+        Returns:
+            DataFrame with constant features removed
+        """
+        df_copy = df.copy()
+        numeric_cols = df_copy.select_dtypes(include=[np.number]).columns
+        
+        constant_cols = []
+        for col in numeric_cols:
+            if df_copy[col].var() <= threshold:
+                constant_cols.append(col)
+        
+        if constant_cols:
+            df_copy = df_copy.drop(columns=constant_cols)
+        
+        return df_copy, constant_cols
+    
+    @staticmethod
+    def convert_data_types(df: pd.DataFrame, conversions: dict) -> pd.DataFrame:
+        """
+        Convert data types of specified columns
+        
+        Args:
+            df: DataFrame
+            conversions: Dictionary mapping column names to target data types
+                        e.g., {'column1': 'int', 'column2': 'float', 'column3': 'str'}
+        
+        Returns:
+            DataFrame with converted data types
+        """
+        df_copy = df.copy()
+        conversion_results = {}
+        
+        for column, target_type in conversions.items():
+            if column not in df_copy.columns:
+                conversion_results[column] = {"status": "error", "message": "Column not found"}
+                continue
+            
+            try:
+                if target_type in ['int', 'int64', 'int32']:
+                    df_copy[column] = pd.to_numeric(df_copy[column], errors='coerce').astype('Int64')
+                elif target_type in ['float', 'float64', 'float32']:
+                    df_copy[column] = pd.to_numeric(df_copy[column], errors='coerce').astype('float64')
+                elif target_type in ['str', 'string', 'object']:
+                    df_copy[column] = df_copy[column].astype(str)
+                elif target_type in ['bool', 'boolean']:
+                    df_copy[column] = df_copy[column].astype(bool)
+                elif target_type == 'datetime':
+                    df_copy[column] = pd.to_datetime(df_copy[column], errors='coerce')
+                elif target_type == 'category':
+                    df_copy[column] = df_copy[column].astype('category')
+                else:
+                    df_copy[column] = df_copy[column].astype(target_type)
+                
+                conversion_results[column] = {"status": "success", "new_type": str(df_copy[column].dtype)}
+            except Exception as e:
+                conversion_results[column] = {"status": "error", "message": str(e)}
+        
+        return df_copy, conversion_results
+    
+    @staticmethod
     def target_encode_column(df: pd.DataFrame, column: str, target: str, smoothing: float = 1.0) -> pd.DataFrame:
         """
         Apply target encoding to a categorical column
