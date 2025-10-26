@@ -317,6 +317,37 @@ async def ask_question(request: QuestionRequest):
     response = await generate_ai_response(context)
     return {"answer": response}
 
+@api_router.get("/dataset/{dataset_id}/columns-info")
+async def get_columns_info(dataset_id: str):
+    """Get information about categorical and numerical columns"""
+    if dataset_id not in datasets_store:
+        raise HTTPException(status_code=404, detail="Dataset not found")
+    
+    df = datasets_store[dataset_id]["dataframe"]
+    
+    categorical_cols = []
+    numerical_cols = []
+    
+    for col in df.columns:
+        if df[col].dtype in ['object', 'category'] or df[col].nunique() < 50:
+            categorical_cols.append({
+                "name": col,
+                "unique_count": int(df[col].nunique()),
+                "dtype": str(df[col].dtype)
+            })
+        elif pd.api.types.is_numeric_dtype(df[col]):
+            numerical_cols.append({
+                "name": col,
+                "dtype": str(df[col].dtype),
+                "min": float(df[col].min()) if not pd.isna(df[col].min()) else None,
+                "max": float(df[col].max()) if not pd.isna(df[col].max()) else None
+            })
+    
+    return {
+        "categorical_columns": categorical_cols,
+        "numerical_columns": numerical_cols
+    }
+
 @api_router.get("/datasets")
 async def list_datasets():
     """List all uploaded datasets"""
