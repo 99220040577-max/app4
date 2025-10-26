@@ -29,15 +29,17 @@ export const VariableAnalysis = ({ datasetId }) => {
     }
   };
 
-  const handleAnalyze = async () => {
-    if (!selectedVariable) return;
+  const handleAnalyze = async (variableToAnalyze) => {
+    const variable = variableToAnalyze || selectedVariable;
+    if (!variable) return;
 
     setLoading(true);
     try {
       const response = await axios.get(
-        `${BACKEND_URL}/api/dataset/${datasetId}/variable/${selectedVariable}`
+        `${BACKEND_URL}/api/dataset/${datasetId}/variable/${variable}`
       );
       setAnalysis(response.data);
+      setSelectedVariable(variable);
     } catch (error) {
       console.error('Error analyzing variable:', error);
       toast.error('Failed to analyze variable');
